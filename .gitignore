@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Node
+node_modules/
+dist/
+
+# Uploaded resumes and private data
+backend/uploads/
+uploads/
+
+# IDE and OS
+.vscode/
+.DS_Store
+Thumbs.db
