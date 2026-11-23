@@ -1,0 +1,30 @@
+{
+  "name": "TalentForgeAI",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    }
+  },
+  "forwardPorts": [5173, 8000],
+  "portsAttributes": {
+    "5173": {
+      "label": "TalentForgeAI frontend",
+      "onAutoForward": "openPreview"
+    },
+    "8000": {
+      "label": "TalentForgeAI backend",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "npm install --prefix frontend && python -m pip install -r backend/requirements.txt",
+  "postStartCommand": "npm run dev --prefix frontend -- --host 0.0.0.0",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "ms-python.python"
+      ]
+    }
+  }
+}

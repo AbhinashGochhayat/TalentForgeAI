@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+PyJWT
+pwdlib
+python-dotenv
+email-validator
+pydantic
+sqlalchemy
+pymysql
