@@ -1,18 +1,20 @@
-# Secrets
+# Environment secrets
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
 
 # Python
 .venv/
-__pycache__/
+**/__pycache__/
 *.py[cod]
 
-# Node
+# Node.js
 node_modules/
 dist/
 
-# Uploaded resumes and private data
+# Uploaded resumes
 backend/uploads/
 uploads/
 
