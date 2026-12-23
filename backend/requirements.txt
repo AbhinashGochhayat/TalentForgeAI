@@ -7,3 +7,6 @@ email-validator
 pydantic
 sqlalchemy
 pymysql
+python-multipart
+pypdf
+python-docx
