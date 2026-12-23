@@ -1,7 +1,7 @@
 fastapi
 uvicorn[standard]
 PyJWT
-pwdlib
+pwdlib[argon2]
 python-dotenv
 email-validator
 pydantic
