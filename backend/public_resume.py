@@ -509,146 +509,146 @@ async def public_resume_match(
         )
 
     # ------------------------------------------
-# 1. Detect skills from both documents
-# ------------------------------------------
+    # 1. Detect skills from both documents
+    # ------------------------------------------
 
-required_skills = detect_skills(description)
+    required_skills = detect_skills(description)
 
-resume_skills = detect_skills(
-    resume_text[:50000]
-)
-
-resume_skill_set = {
-    skill.casefold()
-    for skill in resume_skills
-}
-
-matched_skills = [
-    skill
-    for skill in required_skills
-    if skill.casefold() in resume_skill_set
-]
-
-missing_skills = [
-    skill
-    for skill in required_skills
-    if skill.casefold() not in resume_skill_set
-]
-
-
-# ------------------------------------------
-# 2. Calculate keyword skill coverage
-# ------------------------------------------
-
-if required_skills:
-    keyword_score = round(
-        len(matched_skills) / len(required_skills) * 100,
-        1,
+    resume_skills = detect_skills(
+        resume_text[:50000]
     )
-else:
-    keyword_score = None
 
+    resume_skill_set = {
+        skill.casefold()
+        for skill in resume_skills
+    }
 
-# ------------------------------------------
-# 3. Calculate Gemini semantic similarity
-# ------------------------------------------
+    matched_skills = [
+        skill
+        for skill in required_skills
+        if skill.casefold() in resume_skill_set
+    ]
 
-semantic_score = await calculate_semantic_match(
-    resume_text,
-    description,
-)
-
-
-# ------------------------------------------
-# 4. Calculate combined match score
-# ------------------------------------------
-
-if keyword_score is not None:
-    score = round(
-        (semantic_score * 0.65)
-        + (keyword_score * 0.35),
-        1,
-    )
-else:
-    score = semantic_score
-
-
-# ------------------------------------------
-# 5. Generate assessment
-# ------------------------------------------
-
-if score >= 75:
-    assessment = "Strong semantic and skill alignment"
-
-elif score >= 55:
-    assessment = "Moderate semantic and skill alignment"
-
-else:
-    assessment = "Limited semantic and skill alignment"
-
-
-# ------------------------------------------
-# 6. Generate suggestions
-# ------------------------------------------
-
-suggestions = [
-    (
-        f"If you have real experience with {skill}, "
-        "include a genuine project or work example "
-        "that demonstrates it."
-    )
-    for skill in missing_skills[:5]
-]
-
-if not suggestions:
-    suggestions = [
-        (
-            "Your resume contains all the skills detected "
-            "from this job description. Improve your experience "
-            "bullets by highlighting relevant achievements."
-        )
+    missing_skills = [
+        skill
+        for skill in required_skills
+        if skill.casefold() not in resume_skill_set
     ]
 
 
-# ------------------------------------------
-# 7. Return comparison result
-# ------------------------------------------
+    # ------------------------------------------
+    # 2. Calculate keyword skill coverage
+    # ------------------------------------------
 
-return {
-    "job_title": resolved_title or "Target role",
-    "job_url": source_url or None,
-    "source_type": source_type,
+    if required_skills:
+        keyword_score = round(
+            len(matched_skills) / len(required_skills) * 100,
+            1,
+        )
+    else:
+        keyword_score = None
 
-    "match_score": score,
-    "semantic_similarity_score": semantic_score,
-    "keyword_match_score": keyword_score,
 
-    "assessment": assessment,
+    # ------------------------------------------
+    # 3. Calculate Gemini semantic similarity
+    # ------------------------------------------
 
-    "matched_skills": matched_skills,
-    "missing_skills": missing_skills,
-    "resume_skills": resume_skills,
+    semantic_score = await calculate_semantic_match(
+        resume_text,
+        description,
+    )
 
-    "required_skill_count": len(required_skills),
-    "matched_skill_count": len(matched_skills),
 
-    "suggestions": suggestions,
+    # ------------------------------------------
+    # 4. Calculate combined match score
+    # ------------------------------------------
 
-    "matching_method": (
-        "Gemini Embedding 2 semantic similarity "
-        "combined with keyword skill coverage"
-    ),
+    if keyword_score is not None:
+        score = round(
+            (semantic_score * 0.65)
+            + (keyword_score * 0.35),
+            1,
+        )
+    else:
+        score = semantic_score
 
-    "privacy": (
-        "Resume text and job description are sent to "
-        "Google Gemini API to generate embeddings. "
-        "This endpoint does not save the uploaded resume "
-        "to the TalentForge database or permanent file storage."
-    ),
 
-    "disclaimer": (
-        "This is an automated semantic and keyword-based "
-        "comparison estimate. It is not an employer ATS score, "
-        "hiring prediction, or guarantee of an interview."
-    ),
-}
+    # ------------------------------------------
+    # 5. Generate assessment
+    # ------------------------------------------
+
+    if score >= 75:
+        assessment = "Strong semantic and skill alignment"
+
+    elif score >= 55:
+        assessment = "Moderate semantic and skill alignment"
+
+    else:
+        assessment = "Limited semantic and skill alignment"
+
+
+    # ------------------------------------------
+    # 6. Generate suggestions
+    # ------------------------------------------
+
+    suggestions = [
+        (
+            f"If you have real experience with {skill}, "
+            "include a genuine project or work example "
+            "that demonstrates it."
+        )
+        for skill in missing_skills[:5]
+    ]
+
+    if not suggestions:
+        suggestions = [
+            (
+                "Your resume contains all the skills detected "
+                "from this job description. Improve your experience "
+                "bullets by highlighting relevant achievements."
+            )
+        ]
+
+
+    # ------------------------------------------
+    # 7. Return comparison result
+    # ------------------------------------------
+
+    return {
+        "job_title": resolved_title or "Target role",
+        "job_url": source_url or None,
+        "source_type": source_type,
+
+        "match_score": score,
+        "semantic_similarity_score": semantic_score,
+        "keyword_match_score": keyword_score,
+
+        "assessment": assessment,
+
+        "matched_skills": matched_skills,
+        "missing_skills": missing_skills,
+        "resume_skills": resume_skills,
+
+        "required_skill_count": len(required_skills),
+        "matched_skill_count": len(matched_skills),
+
+        "suggestions": suggestions,
+
+        "matching_method": (
+            "Gemini Embedding 2 semantic similarity "
+            "combined with keyword skill coverage"
+        ),
+
+        "privacy": (
+            "Resume text and job description are sent to "
+            "Google Gemini API to generate embeddings. "
+            "This endpoint does not save the uploaded resume "
+            "to the TalentForge database or permanent file storage."
+        ),
+
+        "disclaimer": (
+            "This is an automated semantic and keyword-based "
+            "comparison estimate. It is not an employer ATS score, "
+            "hiring prediction, or guarantee of an interview."
+        ),
+    }
