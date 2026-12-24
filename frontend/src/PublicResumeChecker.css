@@ -1,0 +1,96 @@
+.tf-resume-section, .tf-resume { width: 100%; }
+.resume-checker-section { padding: clamp(34px, 6vw, 76px) clamp(16px, 6vw, 88px); background: radial-gradient(circle at 8% 10%, rgba(115,105,245,.13), transparent 27%), radial-gradient(circle at 92% 80%, rgba(90,159,240,.12), transparent 28%), linear-gradient(140deg,#f2f3ff 0%,#fafbff 54%,#f0f6ff 100%); scroll-margin-top: 94px; }
+.tf-resume { max-width: 1180px; margin: 0 auto; color: #17243b; }
+.tf-resume-heading { max-width: 760px; margin: 0 auto 38px; text-align: center; }
+.tf-resume-kicker { display: inline-flex; align-items: center; gap: 8px; color: #5b55df; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; }
+.tf-resume-heading h2 { margin: 16px 0 12px; color: #182440; font-family: Manrope, sans-serif; font-size: clamp(31px,4.5vw,49px); line-height: 1.1; letter-spacing: -1.8px; }
+.tf-resume-heading > p { max-width: 660px; margin: 0 auto; color: #718099; font-size: 14px; line-height: 1.8; }
+.tf-resume-trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 11px 23px; margin-top: 21px; color: #65728a; font-size: 11px; font-weight: 700; }
+.tf-resume-trust span { display: inline-flex; align-items: center; gap: 7px; }
+.tf-resume-trust svg { color: #32936a; }
+.tf-resume-layout { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(240px,.75fr); align-items: start; gap: 20px; }
+.tf-resume-form, .tf-resume-side-card, .tf-resume-results { min-width: 0; padding: clamp(20px,3vw,32px); border: 1px solid #e5e9f3; border-radius: 22px; background: rgba(255,255,255,.96); box-shadow: 0 20px 60px rgba(32,43,82,.075); }
+.tf-resume-step-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 17px; }
+.tf-resume-step { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 13px; color: #5a54dc; background: #efefff; font-family: Manrope,sans-serif; font-size: 13px; font-weight: 900; }
+.tf-resume-step-heading h3 { margin: 0 0 4px; color: #24314d; font-family: Manrope,sans-serif; font-size: 17px; }
+.tf-resume-step-heading p { margin: 0; color: #8490a4; font-size: 11px; line-height: 1.5; }
+.tf-resume-file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
+.tf-resume-drop { display: flex; min-height: 158px; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 24px; border: 1.5px dashed #c8c6ef; border-radius: 16px; background: linear-gradient(180deg,#fbfbff,#f7f8ff); text-align: center; cursor: pointer; transition: .2s ease; }
+.tf-resume-drop:hover, .tf-resume-drop.is-dragging { border-color: #7069ea; background: #f2f1ff; transform: translateY(-1px); }
+.tf-resume-drop.has-file { border-style: solid; border-color: #9acdae; background: #f5fbf6; }
+.tf-resume-upload-icon { display: grid; width: 48px; height: 48px; place-items: center; color: #5d56df; border-radius: 14px; background: #eeedff; }
+.tf-resume-drop strong { max-width: 100%; overflow-wrap: anywhere; color: #27334d; font-size: 13px; }
+.tf-resume-drop > span:last-child { color: #8994a8; font-size: 11px; }
+.tf-resume-remove { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; padding: 6px 10px; color: #a13f49; border: 0; border-radius: 8px; background: #fff0f1; font-size: 11px; font-weight: 800; cursor: pointer; }
+.tf-resume-field { margin-top: 19px; }
+.tf-resume-field label { display: block; margin-bottom: 8px; color: #2b3751; font-size: 12px; font-weight: 800; }
+.tf-resume-field label span { margin-left: 7px; color: #919bad; font-size: 10px; font-weight: 600; }
+.tf-resume-field input, .tf-resume-field textarea { display: block; width: 100%; min-width: 0; padding: 12px 13px; color: #1d2944; border: 1px solid #dfe4ef; border-radius: 10px; outline: 0; background: white; font: inherit; font-size: 12px; line-height: 1.65; transition: border-color .18s, box-shadow .18s; }
+.tf-resume-field textarea { min-height: 165px; resize: vertical; }
+.tf-resume-field input:focus, .tf-resume-field textarea:focus { border-color: #8c85ee; box-shadow: 0 0 0 4px rgba(91,85,231,.09); }
+.tf-resume-field input::placeholder, .tf-resume-field textarea::placeholder { color: #a0a9b9; }
+.tf-resume-role-field { margin-top: 20px; }
+.tf-resume-step-two { margin-top: 30px; }
+.tf-resume-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 5px; padding: 5px; border-radius: 11px; background: #f2f3f9; }
+.tf-resume-tabs button { display: inline-flex; flex: 1; min-width: 140px; align-items: center; justify-content: center; gap: 7px; padding: 11px 12px; color: #6d7890; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 11px; font-weight: 800; cursor: pointer; }
+.tf-resume-tabs button.active { color: #514bd1; border-color: #e2e0ff; background: white; box-shadow: 0 4px 12px rgba(25,37,72,.055); }
+.tf-resume-char-count { margin-top: 6px; color: #8d97a8; font-size: 10px; text-align: right; }
+.tf-resume-help { margin: 7px 0 0; color: #8792a6; font-size: 10px; line-height: 1.6; }
+.tf-resume-consent { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 13px; border: 1px solid #e7eaf2; border-radius: 11px; background: #fafbff; cursor: pointer; }
+.tf-resume-consent input { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; accent-color: #5b55df; }
+.tf-resume-consent strong, .tf-resume-consent small { display: block; }
+.tf-resume-consent strong { color: #35415b; font-size: 11px; }
+.tf-resume-consent small { margin-top: 5px; color: #7f8ba0; font-size: 10px; line-height: 1.65; }
+.tf-resume-error { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 11px 12px; color: #a23c49; border: 1px solid #f0d1d5; border-radius: 10px; background: #fff5f5; font-size: 11px; line-height: 1.5; }
+.tf-resume-error svg { flex: 0 0 auto; }
+.tf-resume-submit { display: flex; width: 100%; min-height: 51px; align-items: center; justify-content: center; gap: 9px; margin-top: 18px; padding: 13px; color: white; border: 0; border-radius: 11px; background: linear-gradient(135deg,#746df2,#5049d0); box-shadow: 0 9px 23px rgba(91,85,231,.2); font-size: 12px; font-weight: 900; cursor: pointer; transition: .2s ease; }
+.tf-resume-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 13px 29px rgba(91,85,231,.27); }
+.tf-resume-submit:disabled { cursor: wait; opacity: .7; }
+.tf-resume-spin { animation: tf-resume-spin 1s linear infinite; }
+@keyframes tf-resume-spin { to { transform: rotate(360deg); } }
+.tf-resume-footnote { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; color: #8b95a8; font-size: 10px; text-align: center; }
+.tf-resume-side-card { position: sticky; top: 105px; padding: 24px; background: linear-gradient(160deg,#242e58 0%,#353c78 100%); border-color: rgba(255,255,255,.1); color: white; box-shadow: 0 20px 55px rgba(29,38,90,.2); }
+.tf-resume-side-icon { display: grid; width: 43px; height: 43px; place-items: center; margin-bottom: 17px; color: white; border-radius: 13px; background: rgba(255,255,255,.14); }
+.tf-resume-side-label { color: #bfc2ff; font-size: 9px; font-weight: 900; letter-spacing: 1.4px; }
+.tf-resume-side-card h3 { margin: 8px 0 22px; font-family: Manrope,sans-serif; font-size: 23px; line-height: 1.2; letter-spacing: -.5px; }
+.tf-resume-benefit { display: flex; gap: 11px; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.12); }
+.tf-resume-benefit > span { display: grid; flex: 0 0 27px; width: 27px; height: 27px; place-items: center; color: #d8d7ff; border-radius: 8px; background: rgba(255,255,255,.12); font-size: 9px; font-weight: 900; }
+.tf-resume-benefit strong, .tf-resume-benefit small { display: block; }
+.tf-resume-benefit strong { color: white; font-size: 11px; }
+.tf-resume-benefit small { margin-top: 4px; color: #c3c8e3; font-size: 10px; line-height: 1.5; }
+.tf-resume-side-note { display: flex; gap: 8px; margin-top: 15px; padding: 11px; color: #d5e8dd; border: 1px solid rgba(150,220,180,.2); border-radius: 9px; background: rgba(75,170,120,.12); font-size: 9px; line-height: 1.5; }
+.tf-resume-side-note svg { flex: 0 0 auto; }
+.tf-resume-results { margin-top: 22px; }
+.tf-resume-result-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.tf-resume-result-header h3 { margin: 8px 0; color: #1e2a45; font-family: Manrope,sans-serif; font-size: 23px; }
+.tf-resume-result-header a { display: inline-flex; align-items: center; gap: 5px; color: #5852d8; font-size: 10px; font-weight: 800; }
+.tf-resume-score { display: grid; flex: 0 0 120px; width: 120px; height: 120px; place-items: center; border-radius: 50%; background: conic-gradient(#625ce3 var(--score),#eceef6 0); }
+.tf-resume-score > div { display: flex; width: 94px; height: 94px; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: white; }
+.tf-resume-score strong { color: #514bd4; font-family: Manrope,sans-serif; font-size: 27px; }
+.tf-resume-score span { margin-top: 3px; color: #8792a6; font-size: 9px; font-weight: 800; }
+.tf-resume-score-breakdown { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 20px; }
+.tf-resume-score-breakdown > div { padding: 13px; border: 1px solid #e8ebf3; border-radius: 11px; background: #fafbff; }
+.tf-resume-score-breakdown span, .tf-resume-score-breakdown strong { display: block; }
+.tf-resume-score-breakdown span { color: #7e899e; font-size: 10px; }
+.tf-resume-score-breakdown strong { margin-top: 6px; color: #252f4c; font-family: Manrope,sans-serif; font-size: 17px; }
+.tf-resume-assessment { display: flex; gap: 10px; margin-top: 15px; padding: 14px; color: #27744e; border: 1px solid #d9eddf; border-radius: 11px; background: #f3fbf5; }
+.tf-resume-assessment svg { flex: 0 0 auto; }
+.tf-resume-assessment strong { font-size: 11px; }
+.tf-resume-assessment p { margin: 4px 0 0; color: #6e8b7b; font-size: 10px; line-height: 1.5; }
+.tf-resume-skill-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.tf-resume-skill-panel, .tf-resume-suggestions { min-width: 0; padding: 15px; border: 1px solid #e8ebf3; border-radius: 11px; background: #fbfcff; }
+.tf-resume-skill-panel h4, .tf-resume-suggestions h4 { margin: 0 0 11px; color: #2b3650; font-size: 11px; }
+.tf-resume-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tf-resume-tags span { padding: 6px 9px; border-radius: 20px; font-size: 9px; font-weight: 800; }
+.tf-resume-tags .matched { color: #226c4b; background: #e7f6ec; }
+.tf-resume-tags .missing { color: #956020; background: #fff2dd; }
+.tf-resume-tags small { color: #8994a8; font-size: 10px; }
+.tf-resume-suggestions { margin-top: 13px; }
+.tf-resume-suggestions ul { display: grid; gap: 8px; margin: 0; padding-left: 17px; color: #6f7b91; font-size: 10px; line-height: 1.6; }
+.tf-resume-disclaimer { margin: 13px 0; color: #8b95a8; font-size: 9px; line-height: 1.6; }
+.tf-resume-reset { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; color: #554fd4; border: 1px solid #dfdef9; border-radius: 8px; background: #f7f7ff; font-size: 10px; font-weight: 800; cursor: pointer; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; }
+.hero-secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 17px; padding: 15px 20px; color: #554fd4; border: 1px solid #dfdef9; border-radius: 10px; background: rgba(255,255,255,.8); font-size: 13px; font-weight: 800; transition: .2s ease; }
+.hero-secondary-button:hover { transform: translateY(-2px); background: white; box-shadow: 0 9px 22px rgba(91,85,231,.1); }
+@media (max-width: 850px) { .tf-resume-layout { grid-template-columns: 1fr; } .tf-resume-side-card { position: static; } .tf-resume-side-card h3 { max-width: 500px; } }
+@media (max-width: 620px) { .resume-checker-section { padding: 35px 5%; } .tf-resume-heading h2 { letter-spacing: -1px; } .tf-resume-form, .tf-resume-side-card, .tf-resume-results { padding: 18px; border-radius: 17px; } .tf-resume-trust { gap: 9px 14px; font-size: 9px; } .tf-resume-tabs { flex-direction: column; } .tf-resume-tabs button { width: 100%; } .tf-resume-skill-grid { grid-template-columns: 1fr; } .tf-resume-score-breakdown { grid-template-columns: 1fr; } .tf-resume-score-breakdown > div { display: flex; justify-content: space-between; align-items: center; } .tf-resume-score-breakdown strong { margin-top: 0; } .hero-actions { align-items: stretch; flex-direction: column; } .hero-actions > a { width: 100%; } }
