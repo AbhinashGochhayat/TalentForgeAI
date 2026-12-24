@@ -1,6 +1,8 @@
 
-import ResumeTools from "./ResumeTools";
+
 import { useEffect, useState } from "react";
+import ResumeTools from "./ResumeTools";
+import PublicResumeChecker from "./PublicResumeChecker";
 
 import {
 
@@ -195,13 +197,21 @@ function App() {
 
   const panelStyle = {
 
-    maxWidth: 1100,
+    maxWidth: 1180,
 
-    margin: "45px auto",
+    margin: "42px auto 76px",
 
-    padding: "0 24px",
+    padding: "clamp(22px, 4vw, 42px)",
 
     minHeight: "65vh",
+
+    background: "#ffffff",
+
+    border: "1px solid #e9edf5",
+
+    borderRadius: 24,
+
+    boxShadow: "0 24px 70px rgba(28, 42, 83, 0.08)",
 
   };
 
@@ -209,15 +219,15 @@ function App() {
 
   const cardStyle = {
 
-    padding: 22,
+    padding: 24,
 
-    border: "1px solid #e2e8f0",
+    border: "1px solid #e7ebf4",
 
-    borderRadius: 14,
+    borderRadius: 18,
 
     background: "#fff",
 
-    boxShadow: "0 3px 12px rgba(15,23,42,0.04)",
+    boxShadow: "0 12px 32px rgba(26, 39, 75, 0.055)",
 
   };
 
@@ -1148,6 +1158,12 @@ function App() {
 
           </a>
 
+          <a href="#resume-checker" onClick={() => setActiveTab("home")}>
+
+            Free Resume Check
+
+          </a>
+
 
 
           {user?.role === "job_seeker" && (
@@ -1264,21 +1280,31 @@ function App() {
 
                 <p>
 
-                  Discover opportunities, explore in-demand skills, and take
+                  Discover opportunities, check your resume against real job descriptions,
 
-                  the next step in your career with TalentForge AI.
+                  and move forward with clearer career insights from TalentForge AI.
 
                 </p>
 
-                <a className="primary-button" href="#jobs">
+                <div className="hero-actions">
 
-                  Explore opportunities <ArrowRight size={18} />
+                  <a className="primary-button" href="#jobs">
 
-                </a>
+                    Explore opportunities <ArrowRight size={18} />
+
+                  </a>
+
+                  <a className="secondary-button" href="#resume-checker">
+
+                    Check my resume free <Sparkles size={17} />
+
+                  </a>
+
+                </div>
 
                 <div className="hero-note">
 
-                  <Users size={17} /> Your next career chapter starts here.
+                  <Users size={17} /> Free resume checks. No account required.
 
                 </div>
 
@@ -1377,6 +1403,14 @@ function App() {
                 </article>
 
               </div>
+
+            </section>
+
+
+
+            <section className="resume-checker-section" id="resume-checker">
+
+              <PublicResumeChecker />
 
             </section>
 
@@ -1514,7 +1548,7 @@ function App() {
 
         {activeTab === "applications" && user?.role === "job_seeker" && (
 
-          <section style={panelStyle}>
+          <section className="dashboard-shell" style={panelStyle}>
 
             <span className="eyebrow">
 
@@ -1573,6 +1607,14 @@ function App() {
                 Shortlisted
 
               </div>
+
+            </div>
+
+
+
+            <div className="dashboard-tool-wrap">
+
+              <ResumeTools />
 
             </div>
 
@@ -1668,7 +1710,7 @@ function App() {
 
         {activeTab === "recruiter" && user?.role === "recruiter" && (
 
-          <section style={panelStyle}>
+          <section className="dashboard-shell" style={panelStyle}>
 
             <span className="eyebrow">
 
@@ -1722,9 +1764,9 @@ function App() {
 
 
 
-            <div style={{ ...cardStyle, marginBottom: 28 }}>
+            <div className="recruiter-create-panel" style={{ ...cardStyle, marginBottom: 28 }}>
 
-            <div style={{ ...cardStyle, marginBottom: 28 }}>
+            <div className="analytics-panel">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                 <div>
                   <h2 style={{ margin: 0 }}>Recruitment Analytics</h2>
