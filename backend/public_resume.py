@@ -323,6 +323,135 @@ async def calculate_semantic_match(
         max(0.0, min(1.0, similarity)) * 100,
         1,
     )
+GEMINI_MODEL = "gemini-embedding-2"
+
+GEMINI_URL = (
+    "https://generativelanguage.googleapis.com/v1beta/"
+    f"models/{GEMINI_MODEL}:embedContent"
+)
+
+MAX_EMBEDDING_CHARS = 12000
+
+
+async def generate_resume_embedding(
+    client: httpx.AsyncClient,
+    content: str,
+) -> list[float]:
+
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="GEMINI_API_KEY is missing in Railway variables.",
+        )
+
+    content = " ".join(content.split())[:MAX_EMBEDDING_CHARS]
+
+    if not content:
+        raise HTTPException(
+            status_code=400,
+            detail="No readable text available for AI comparison.",
+        )
+
+    formatted_text = (
+        f"task: sentence similarity | query: {content}"
+    )
+
+    payload = {
+        "content": {
+            "parts": [
+                {"text": formatted_text}
+            ]
+        },
+        "output_dimensionality": 768,
+    }
+
+    try:
+        response = await client.post(
+            GEMINI_URL,
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json",
+            },
+            json=payload,
+        )
+
+        if response.status_code >= 400:
+            try:
+                detail = response.json().get("error", {}).get("message")
+            except ValueError:
+                detail = None
+
+            raise HTTPException(
+                status_code=502,
+                detail=detail or "Gemini embedding request failed.",
+            )
+
+        data = response.json()
+
+        # IMPORTANT: REST response uses singular "embedding".
+        values = data.get("embedding", {}).get("values")
+
+        if not values:
+            raise HTTPException(
+                status_code=502,
+                detail="Gemini returned an empty embedding.",
+            )
+
+        return [float(value) for value in values]
+
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to connect to Gemini API.",
+        ) from exc
+
+
+def cosine_similarity(
+    vector_a: list[float],
+    vector_b: list[float],
+) -> float:
+
+    if len(vector_a) != len(vector_b):
+        raise ValueError("Embedding dimensions do not match.")
+
+    dot = sum(
+        a * b for a, b in zip(vector_a, vector_b)
+    )
+
+    norm_a = sum(a * a for a in vector_a) ** 0.5
+    norm_b = sum(b * b for b in vector_b) ** 0.5
+
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+
+    return dot / (norm_a * norm_b)
+
+
+async def calculate_semantic_match(
+    resume_text: str,
+    job_description: str,
+) -> float:
+
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(30.0)
+    ) as client:
+
+        resume_vector, job_vector = await asyncio.gather(
+            generate_resume_embedding(client, resume_text),
+            generate_resume_embedding(client, job_description),
+        )
+
+    similarity = cosine_similarity(
+        resume_vector,
+        job_vector,
+    )
+
+    return round(
+        max(0.0, min(1.0, similarity)) * 100,
+        1,
+    )    
 @router.post("/resume-match")
 async def public_resume_match(
     file: UploadFile = File(...),
