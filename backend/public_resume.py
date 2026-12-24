@@ -1,3 +1,4 @@
+import os
 import asyncio
 import ipaddress
 import socket
@@ -178,7 +179,150 @@ async def read_job_posting_url(raw_url: str) -> tuple[str, str]:
 
     return page_title, page_text
 
+GEMINI_MODEL = "gemini-embedding-2"
 
+GEMINI_EMBEDDING_URL = (
+    "https://generativelanguage.googleapis.com/v1beta/"
+    "models/gemini-embedding-2:embedContent"
+)
+
+MAX_EMBEDDING_CHARS = 16000
+
+
+async def generate_resume_embedding(
+    client: httpx.AsyncClient,
+    text: str,
+) -> list[float]:
+
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Gemini API key is not configured on Railway.",
+        )
+
+    content = " ".join(text.split())[:MAX_EMBEDDING_CHARS]
+
+    if not content:
+        raise HTTPException(
+            status_code=400,
+            detail="No readable text was provided for comparison.",
+        )
+
+    # Use the same semantic-similarity instruction for both texts.
+    formatted_text = (
+        f"task: sentence similarity | query: {content}"
+    )
+
+    payload = {
+        "model": f"models/{GEMINI_MODEL}",
+        "content": {
+            "parts": [
+                {"text": formatted_text}
+            ]
+        },
+    }
+
+    try:
+        response = await client.post(
+            GEMINI_EMBEDDING_URL,
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json",
+            },
+            json=payload,
+        )
+
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not connect to Gemini embedding service.",
+        ) from exc
+
+    if response.status_code == 429:
+        raise HTTPException(
+            status_code=503,
+            detail="Gemini API rate limit reached. Please try again later.",
+        )
+
+    if response.status_code >= 400:
+        try:
+            error_data = response.json()
+            message = error_data.get("error", {}).get("message")
+        except ValueError:
+            message = None
+
+        raise HTTPException(
+            status_code=502,
+            detail=message or "Gemini embedding request failed.",
+        )
+
+    try:
+        data = response.json()
+        embeddings = data.get("embeddings", [])
+
+        if not embeddings or not embeddings[0].get("values"):
+            raise ValueError("Embedding vector missing.")
+
+        return [
+            float(value)
+            for value in embeddings[0]["values"]
+        ]
+
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Gemini returned an invalid embedding response.",
+        ) from exc
+
+
+def calculate_cosine_similarity(
+    vector_a: list[float],
+    vector_b: list[float],
+) -> float:
+
+    if len(vector_a) != len(vector_b):
+        raise ValueError("Embedding dimensions do not match.")
+
+    dot_product = sum(
+        a * b for a, b in zip(vector_a, vector_b)
+    )
+
+    norm_a = sum(a * a for a in vector_a) ** 0.5
+    norm_b = sum(b * b for b in vector_b) ** 0.5
+
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+
+    return dot_product / (norm_a * norm_b)
+
+
+async def calculate_semantic_match(
+    resume_text: str,
+    job_description: str,
+) -> float:
+
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(30.0),
+        trust_env=False,
+    ) as client:
+
+        resume_vector, job_vector = await asyncio.gather(
+            generate_resume_embedding(client, resume_text),
+            generate_resume_embedding(client, job_description),
+        )
+
+    similarity = calculate_cosine_similarity(
+        resume_vector,
+        job_vector,
+    )
+
+    # Convert positive cosine similarity to a 0–100 display scale.
+    return round(
+        max(0.0, min(1.0, similarity)) * 100,
+        1,
+    )
 @router.post("/resume-match")
 async def public_resume_match(
     file: UploadFile = File(...),
@@ -235,45 +379,147 @@ async def public_resume_match(
             detail="Add a job-posting URL or paste the job description.",
         )
 
-    required_skills = detect_skills(description)
-    if not required_skills:
-        raise HTTPException(
-            status_code=422,
-            detail="We could not identify supported skills in this job description. Paste a fuller description with its skills and requirements.",
-        )
+    # ------------------------------------------
+# 1. Detect skills from both documents
+# ------------------------------------------
 
-    resume_skills = detect_skills(resume_text[:50_000])
-    resume_skill_set = {skill.casefold() for skill in resume_skills}
-    matched_skills = [skill for skill in required_skills if skill.casefold() in resume_skill_set]
-    missing_skills = [skill for skill in required_skills if skill.casefold() not in resume_skill_set]
-    score = round((len(matched_skills) / len(required_skills)) * 100, 1)
+required_skills = detect_skills(description)
 
+resume_skills = detect_skills(
+    resume_text[:50000]
+)
+
+resume_skill_set = {
+    skill.casefold()
+    for skill in resume_skills
+}
+
+matched_skills = [
+    skill
+    for skill in required_skills
+    if skill.casefold() in resume_skill_set
+]
+
+missing_skills = [
+    skill
+    for skill in required_skills
+    if skill.casefold() not in resume_skill_set
+]
+
+
+# ------------------------------------------
+# 2. Calculate keyword skill coverage
+# ------------------------------------------
+
+if required_skills:
+    keyword_score = round(
+        len(matched_skills) / len(required_skills) * 100,
+        1,
+    )
+else:
+    keyword_score = None
+
+
+# ------------------------------------------
+# 3. Calculate Gemini semantic similarity
+# ------------------------------------------
+
+semantic_score = await calculate_semantic_match(
+    resume_text,
+    description,
+)
+
+
+# ------------------------------------------
+# 4. Calculate combined match score
+# ------------------------------------------
+
+if keyword_score is not None:
+    score = round(
+        (semantic_score * 0.65)
+        + (keyword_score * 0.35),
+        1,
+    )
+else:
+    score = semantic_score
+
+
+# ------------------------------------------
+# 5. Generate assessment
+# ------------------------------------------
+
+if score >= 75:
+    assessment = "Strong semantic and skill alignment"
+
+elif score >= 55:
+    assessment = "Moderate semantic and skill alignment"
+
+else:
+    assessment = "Limited semantic and skill alignment"
+
+
+# ------------------------------------------
+# 6. Generate suggestions
+# ------------------------------------------
+
+suggestions = [
+    (
+        f"If you have real experience with {skill}, "
+        "include a genuine project or work example "
+        "that demonstrates it."
+    )
+    for skill in missing_skills[:5]
+]
+
+if not suggestions:
     suggestions = [
-        f"If you have real experience with {skill}, add a specific project, result, or work example that demonstrates it."
-        for skill in missing_skills[:5]
+        (
+            "Your resume contains all the skills detected "
+            "from this job description. Improve your experience "
+            "bullets by highlighting relevant achievements."
+        )
     ]
-    if not suggestions:
-        suggestions = ["Your resume mentions all skills detected in this job description. Tailor your summary and experience bullets to the responsibilities of this role."]
 
-    if score >= 75:
-        assessment = "Strong keyword overlap"
-    elif score >= 45:
-        assessment = "Partial keyword overlap"
-    else:
-        assessment = "Low keyword overlap"
 
-    return {
-        "job_title": resolved_title or "Target role",
-        "job_url": source_url or None,
-        "source_type": source_type,
-        "match_score": score,
-        "assessment": assessment,
-        "matched_skills": matched_skills,
-        "missing_skills": missing_skills,
-        "resume_skills": resume_skills,
-        "required_skill_count": len(required_skills),
-        "matched_skill_count": len(matched_skills),
-        "suggestions": suggestions,
-        "privacy": "The uploaded resume is processed for this request and is not saved to a user account or database by this endpoint.",
-        "disclaimer": "This is a keyword-overlap estimate, not an employer ATS score, hiring prediction, or guarantee of an interview.",
-    }
+# ------------------------------------------
+# 7. Return comparison result
+# ------------------------------------------
+
+return {
+    "job_title": resolved_title or "Target role",
+    "job_url": source_url or None,
+    "source_type": source_type,
+
+    "match_score": score,
+    "semantic_similarity_score": semantic_score,
+    "keyword_match_score": keyword_score,
+
+    "assessment": assessment,
+
+    "matched_skills": matched_skills,
+    "missing_skills": missing_skills,
+    "resume_skills": resume_skills,
+
+    "required_skill_count": len(required_skills),
+    "matched_skill_count": len(matched_skills),
+
+    "suggestions": suggestions,
+
+    "matching_method": (
+        "Gemini Embedding 2 semantic similarity "
+        "combined with keyword skill coverage"
+    ),
+
+    "privacy": (
+        "Resume text and job description are sent to "
+        "Google Gemini API to generate embeddings. "
+        "This endpoint does not save the uploaded resume "
+        "to the TalentForge database or permanent file storage."
+    ),
+
+    "disclaimer": (
+        "This is an automated semantic and keyword-based "
+        "comparison estimate. It is not an employer ATS score, "
+        "hiring prediction, or guarantee of an interview."
+    ),
+}
