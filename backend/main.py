@@ -6,6 +6,8 @@ from fastapi import FastAPI, HTTPException, Depends
 from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, test_connection
+from public_resume import router as public_resume_router
+
 
 app = FastAPI(
     title="TalentForge AI",
@@ -25,6 +27,7 @@ app.add_middleware(
 )
 app.include_router(auth_router)
 app.include_router(applications_router)
+app.include_router(public_resume_router)
 
 @app.get("/")
 def home():

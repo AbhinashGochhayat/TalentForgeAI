@@ -10,3 +10,5 @@ pymysql
 python-multipart
 pypdf
 python-docx
+httpx
+beautifulsoup4
